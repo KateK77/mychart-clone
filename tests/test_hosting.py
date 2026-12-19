@@ -43,3 +43,21 @@ def test_frontend_deep_link_serves_build_without_caching(settings, tmp_path):
     (dist / "index.html").unlink()
     with pytest.raises(Http404):
         frontend(RequestFactory().get("/register"))
+
+
+@pytest.mark.django_db
+def test_demo_shortcuts_are_opt_in_and_use_existing_password_login(settings):
+    from django.test import Client
+    settings.PUBLIC_DEMO = False
+    patient = User.objects.create_user('patient', email='patient@careconnect.example', password='CareConnect-Demo-2026!')
+    User.objects.create_user('admin', email='unrelated@example.test', password='Unrelated-Example-2026!')
+    client = Client(enforce_csrf_checks=True)
+    assert client.get('/api/session/').json()['demo_accounts'] == []
+    settings.PUBLIC_DEMO = True
+    accounts = client.get('/api/session/').json()['demo_accounts']
+    assert [a['username'] for a in accounts] == ['patient']
+    payload = {'username': accounts[0]['username'], 'password': accounts[0]['password']}
+    assert client.post('/api/login/', payload, content_type='application/json').status_code == 403
+    token = client.cookies[settings.CSRF_COOKIE_NAME].value
+    result = client.post('/api/login/', payload, content_type='application/json', HTTP_X_CSRFTOKEN=token)
+    assert result.status_code == 200 and result.json()['user']['id'] == patient.id

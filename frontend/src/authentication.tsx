@@ -32,7 +32,8 @@ export function ChangePassword(){
  </form>;
 }
 
-export function Authentication({demo}:{demo:boolean}){
+export type DemoAccount = {username:string;label:string;password:string};
+export function Authentication({demo,accounts=[]}:{demo:boolean;accounts?:DemoAccount[]}){
  const location=useLocation(),navigate=useNavigate(),client=useQueryClient();
  const mode=location.pathname==='/register'?'register':location.pathname==='/forgot-password'?'forgot':location.pathname==='/reset-password'?'reset':location.pathname==='/demo-mailbox'?'mailbox':'login';
  const [busy,setBusy]=useState(false),[error,setError]=useState<unknown>(),[done,setDone]=useState(false);
@@ -47,8 +48,18 @@ export function Authentication({demo}:{demo:boolean}){
    const response=await api(mode==='login'?'login/':mode==='register'?'register/':mode==='forgot'?'password/request-reset/':'password/reset/',mode==='reset'?{...data,token}:mode==='register'?{...data,account_type:accountRole}:data);
    if(mode==='login'||mode==='register'){
     await client.cancelQueries({queryKey:['api']});client.removeQueries({queryKey:['api']});
-    client.setQueryData(['session'],{...response,demo_mailbox:demo});navigate(response.user?.account_kind==='Caregiver'?'/family':'/',{replace:true});
+    client.setQueryData(['session'],{...response,demo_mailbox:demo,demo_accounts:accounts});navigate(response.user?.account_kind==='Caregiver'?'/family':'/',{replace:true});
    }else{form.reset();setDone(true);if(mode==='reset')await client.invalidateQueries({queryKey:['session']});}
+  }catch(e){setError(e);}finally{setBusy(false);}
+ }
+ async function enterDemo(account:DemoAccount){
+  if(busy)return;
+  setBusy(true);setError(undefined);
+  try{
+   const response=await api('login/',{username:account.username,password:account.password});
+   await client.cancelQueries({queryKey:['api']});client.removeQueries({queryKey:['api']});
+   client.setQueryData(['session'],{...response,demo_mailbox:demo,demo_accounts:accounts});
+   navigate(response.user?.account_kind==='Caregiver'?'/family':'/',{replace:true});
   }catch(e){setError(e);}finally{setBusy(false);}
  }
  const title={login:'Welcome back',register:'A little closer to better care',forgot:'Forgot your password?',reset:'Choose a new password',mailbox:'Your demo mailbox'}[mode];
@@ -77,6 +88,7 @@ export function Authentication({demo}:{demo:boolean}){
      {mode==='login'&&<Link className="forgot-link" to="/forgot-password">Forgot password?</Link>}
      {error!=null&&<ErrorNotice error={error}/>}<button className="button auth-submit" disabled={busy}>{busy?'Please wait…':mode==='login'?'Sign in':mode==='register'?'Create account':mode==='forgot'?'Send reset link':'Reset password'}<ArrowRight size={17}/></button>
     </form>}
+    {mode==='login'&&accounts.length>0&&<section className="quick-demo" aria-label="Demo accounts"><h3>Explore a demo role</h3><p>Choose a role to enter. No account setup or typing required.</p><div className="quick-demo-grid">{accounts.map(account=><button key={account.username} className="button secondary" type="button" disabled={busy} onClick={()=>void enterDemo(account)}>Enter {account.label} demo <ArrowRight size={16}/></button>)}</div><p className="fine-print">Shared synthetic accounts. Please leave their passwords unchanged.</p></section>}
     <div className="auth-links">{mode==='login'?<>New to CareConnect? <Link to="/register">Create an account</Link></>:<Link to="/login"><ArrowLeft size={15}/> Back to sign in</Link>}{mode==='reset'&&<Link to="/forgot-password">Request a new reset link</Link>}{mode==='mailbox'&&<Link to="/forgot-password">Request a reset message</Link>}</div>
    </div><footer className="auth-disclaimer">{banner}<small>Not affiliated with Epic Systems or MyChart.</small></footer>
   </div>

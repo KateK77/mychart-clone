@@ -1,3 +1,4 @@
+import os
 from django.conf import settings
 from django.contrib.auth import authenticate, get_user_model, login, logout, update_session_auth_hash
 from django.contrib.auth.password_validation import validate_password
@@ -29,7 +30,12 @@ def identity(user):
 
 @ensure_csrf_cookie
 def session(request):
-    return JsonResponse({"user": identity(request.user) if request.user.is_authenticated else None, "demo_mailbox": settings.DEMO_MAILBOX})
+    accounts = []
+    if settings.PUBLIC_DEMO:
+        for username, label in [('patient', 'Patient'), ('caregiver', 'Family caregiver'), ('physician', 'Physician'), ('nurse', 'Nurse'), ('frontdesk', 'Front desk'), ('billing', 'Billing staff'), ('admin', 'Administrator')]:
+            if User.objects.filter(username=username, email=f'{username}@careconnect.example', is_active=True).exists():
+                accounts.append({'username': username, 'label': label, 'password': os.getenv('CC_DEMO_PASSWORD', 'CareConnect-Demo-2026!')})
+    return JsonResponse({"user": identity(request.user) if request.user.is_authenticated else None, "demo_mailbox": settings.DEMO_MAILBOX, 'demo_accounts': accounts})
 
 
 @require_POST

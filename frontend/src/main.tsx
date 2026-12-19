@@ -54,11 +54,11 @@ function Shell({user}:{user:User}){
 }
 function App(){
  const location=useLocation(),client=useQueryClient();
- const session=useQuery({queryKey:['session'],queryFn:()=>api<{user:User|null;demo_mailbox:boolean}>('session/')});
- useEffect(()=>{const expire=()=>{void client.cancelQueries({queryKey:['api']});client.setQueryData(['session'],{user:null,demo_mailbox:session.data?.demo_mailbox});client.removeQueries({queryKey:['api']});};window.addEventListener('careconnect:session-expired',expire);return()=>window.removeEventListener('careconnect:session-expired',expire);},[client,session.data?.demo_mailbox]);
+ const session=useQuery({queryKey:['session'],queryFn:()=>api<{user:User|null;demo_mailbox:boolean;demo_accounts?:{username:string;label:string;password:string}[]}>('session/')});
+ useEffect(()=>{const expire=()=>{void client.cancelQueries({queryKey:['api']});client.setQueryData(['session'],(previous:any)=>({...previous,user:null}));client.removeQueries({queryKey:['api']});};window.addEventListener('careconnect:session-expired',expire);return()=>window.removeEventListener('careconnect:session-expired',expire);},[client,session.data?.demo_mailbox]);
  if(session.isPending)return <Loading/>;
  if(session.isError)return <div className="connection-error"><ErrorNotice error={session.error}/><button className="button" onClick={()=>void session.refetch()}>Try again</button></div>;
- if(['/forgot-password','/reset-password','/demo-mailbox'].includes(location.pathname)||!session.data.user)return <Authentication key={location.pathname} demo={session.data.demo_mailbox}/>;
+ if(['/forgot-password','/reset-password','/demo-mailbox'].includes(location.pathname)||!session.data.user)return <Authentication key={location.pathname} demo={session.data.demo_mailbox} accounts={session.data.demo_accounts}/>;
  if(session.data.user.application&&session.data.user.application.status!=='Approved')return <PendingAccount user={session.data.user}/>;
  return <Shell key={session.data.user.id} user={session.data.user}/>;
 }
