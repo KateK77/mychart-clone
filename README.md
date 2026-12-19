@@ -1,5 +1,10 @@
 # CareConnect 3.0 · Your health, connected
 
+## English evaluation records
+
+[Read the English test definitions, detailed results, historical attempts and evidence references](docs/evaluation/english/README.md). This version preserves the original test IDs, verdicts and screenshot evidence. Historical source artifacts remain archived for provenance.
+
+
 **A working patient portal, family access hub, and simulated hospital workspace.**
 
 CareConnect brings appointments, medical records, care-team conversations, medications, and bills into one place. Explore both sides of care: a patient makes a request, and hospital staff act on it in the same system.
