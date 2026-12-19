@@ -1,0 +1,32 @@
+# New deployments only: external Neon PostgreSQL; no Render database is provisioned.
+services:
+  - type: web
+    name: careconnect-demo
+    runtime: docker
+    plan: free
+    region: oregon
+    branch: main
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/healthcheck/
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: CC_PRODUCTION
+        value: "1"
+      - key: CC_PUBLIC_DEMO
+        value: "1"
+      - key: CC_DEMO_MAILBOX
+        value: "0"
+      - key: CC_SECRET_KEY
+        generateValue: true
+      - key: PGSSLMODE
+        value: require
+      - key: CC_DB_NAME
+        sync: false
+      - key: CC_DB_USER
+        sync: false
+      - key: CC_DB_PASSWORD
+        sync: false
+      - key: CC_DB_HOST
+        sync: false
+      - key: CC_DB_PORT
+        value: "5432"

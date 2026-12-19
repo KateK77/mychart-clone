@@ -1,4 +1,6 @@
-# Publish the CareConnect demo
+# Original Render trial deployment (historical)
+
+> Superseded December 18, 2026: see [current Render + Neon deployment](deployment-neon.md). The instructions below describe the original expiring Render database; do not use that database configuration for a new deployment.
 
 GitHub hosts the project, screenshots, and source. Render runs the React app, Django API, and PostgreSQL database. Visitors follow the online-demo link in the README and can register or use the shared demo accounts without installing anything.
 

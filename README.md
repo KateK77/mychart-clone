@@ -9,7 +9,7 @@ CareConnect brings appointments, medical records, care-team conversations, medic
 <!-- LIVE_DEMO_START -->
 **Live demo:** [Open website](https://careconnect-demo-rc0t.onrender.com) · [Sign in](https://careconnect-demo-rc0t.onrender.com/login) · [Create an account](https://careconnect-demo-rc0t.onrender.com/register)
 
-No installation required. Use a demo account below or register your own test account. This free trial may take about a minute to wake after inactivity. Its free database expires on **December 16, 2026** unless upgraded.
+No installation required. Use a demo account below or register your own synthetic test account. The app runs on Render Free with Neon Free PostgreSQL. It may take about a minute to wake after inactivity. On December 18, 2026, the expired Render database was replaced with a fresh original synthetic dataset on Neon; code, historical tests and screenshot evidence were preserved.
 
 [Deployment setup](docs/deployment.md) · [Screenshots](#a-look-inside) · [Demo accounts](#demo-accounts) · [Quick walkthrough](docs/manual-checklist.md)
 <!-- LIVE_DEMO_END -->
@@ -121,9 +121,9 @@ This mailbox is a local simulation for synthetic accounts. Messages go to the re
 
 ## Configuration and deployment
 
-The [Render deployment guide](docs/deployment.md) explains how to publish the complete application. The repository includes a Docker image definition, a Render Blueprint, and same-origin frontend/API serving with Gunicorn and WhiteNoise. PostgreSQL keeps accounts and records separate from the web service's temporary filesystem. Render provides the HTTPS address after deployment.
+The [Render + Neon deployment guide](docs/deployment-neon.md) explains how to publish the complete application. The repository includes a Docker image definition, a Render Blueprint, and same-origin frontend/API serving with Gunicorn and WhiteNoise. PostgreSQL keeps accounts and records separate from the web service's temporary filesystem. Render provides the HTTPS address after deployment.
 
-The included Blueprint selects free instances for a short trial; Render's free database expires after 30 days. Review the host's pricing and choose paid compute/database plans for a lasting showcase. Hosting is not activated by pushing this repository to GitHub.
+Use [render-neon.yaml](render-neon.yaml) for a new Render Free deployment with an external Neon database. The old render.yaml is retained as the original trial configuration and should not be used for the current architecture. Both providers impose free-plan quotas; this is not a guarantee of continuous availability.
 
 See [.env.example](.env.example) for configuration. The hosted demo runs with debug disabled, secure cookies, explicit synthetic seeding, and the local password-reset mailbox disabled. Real email recovery is not yet configured.
 
